@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gojo Chart</title>
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAACjklEQVR4nO3csU1CURSAYTEMoAtoQWLhIs5g6SBUDGLpDC5CYckCLGBh94JGkhf+hPcI31fd5N3iFn9OcwKLu9XjDZzqduoHcNkERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiWU79AEbZvzwM5/vP3YQv+cMEIhEQiYBIBEQiIBIBkQiIREAkAiIREImASBb+I3E+Dhdepzn/mswEIhEQiYBIBEQiIBIBkQiIREAkAiIREImASPwubKzvzetwXq4/JnzJrJhAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiV3YL4cLr9OuXduazAQiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBILmkXtn16G87PX+8TvoSBCUQiIBIBkQiIREAkAiIREImASAREIiASAZHMbhd2uPA67Zo12TmZQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASGa3TL1m95+7Y5/2Lw9jrp2fCUQiIBIBkQiIREAkAiIREImASAREIiASAZHYhV2GWe2/DplAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiV3YL8v1x7FP35vXMdeujQlEIiASAZEIiERAJAIiERCJgEgERCIgEgGR2IWNZf/1LxOIREAkAiIREImASAREIiASAZEIiERAJAIiWdytHqd+w1jbp7fh/Pz1PuFLGJhAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQySXtwpghE4hEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkP5HsJrQBHbMHAAAAAElFTkSuQmCC">
+<meta name="theme-color" content="#10231f">
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+  :root { --bg:#d5dedb; --card:#fff; --ink:#10231f; --line:#d5dedb; --accent:#ff6a3d; color-scheme:light; }
+  @media (prefers-color-scheme:dark) { :root { --bg:#2a423c; --card:#132320; --ink:#e6f2ee; --line:#2a423c; color-scheme:dark; } }
+  * { box-sizing:border-box; margin:0; }
+  html, body { height:100%; }
+  body { display:grid; grid-template:auto minmax(0,1fr) auto / minmax(0,1fr) 260px; gap:2px; background:var(--bg); color:var(--ink); font-family:system-ui, sans-serif; }
+  header, section, aside, footer { background:var(--card); }
+  header { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:6px 10px; }
+  h1 { font-size:1.1rem; color:var(--accent); margin-right:8px; }
+  #price { font-weight:600; margin-right:auto; font-variant-numeric:tabular-nums; }
+  button, input, select { font:inherit; font-size:.82rem; padding:6px 9px; border:0; border-radius:4px; background:transparent; color:var(--ink); }
+  input, select { border:1px solid var(--line); background:var(--card); }
+  button { cursor:pointer; }
+  button:hover { background:var(--line); }
+  button[aria-pressed="true"] { background:var(--accent); color:#10231f; }
+  section { display:grid; grid-template:auto minmax(0,1fr) / 118px minmax(0,1fr); min-height:0; }
+  nav { grid-row:1/-1; display:flex; flex-direction:column; gap:2px; padding:6px; border-right:1px solid var(--line); overflow:auto; }
+  nav button { text-align:left; }
+  #legend { grid-column:2; padding:6px 10px; font-size:.8rem; min-height:2rem; font-variant-numeric:tabular-nums; }
+  #chart { grid-column:2; min-height:0; min-width:0; }
+  aside { padding:8px; overflow:auto; min-height:0; }
+  aside input { width:100%; margin-bottom:6px; }
+  #watch button { display:grid; grid-template-columns:1fr auto auto; gap:10px; width:100%; text-align:left; border-bottom:1px solid var(--line); border-radius:0; padding:10px 4px; }
+  .up { color:#0ca678; } .down { color:#e64980; }
+  footer { grid-column:1/-1; font-size:.7rem; padding:4px 10px; }
+  a { color:inherit; }
+  @media (max-width:700px) {
+    body { display:flex; flex-direction:column; height:auto; min-height:100%; }
+    section { height:75vh; height:75dvh; flex-shrink:0; display:flex; flex-direction:column; }
+    nav { flex-direction:row; flex-shrink:0; border:0; }
+    nav button { white-space:nowrap; }
+    #chart { flex:1; }
+    button, input, select { min-height:40px; font-size:16px; }
+  }
+  header { background:linear-gradient(100deg,#10231f,#1d5c4d 60%,#a8452a); color:#fff; padding:10px 14px; }
+  header button { color:#fff; } header h1 { color:#ffb199; font-size:1.35rem; }
+  #stats { font-size:.75rem; width:100%; order:9; opacity:.9; }
+  nav button { border-left:3px solid transparent; } nav button:hover { border-left-color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Gojo Chart</h1>
+  <span id="price" aria-live="polite">Code not running: open in Chrome</span>
+  <span id="stats"></span>
+  <span id="frames"></span>
+  <select id="type" aria-label="Chart type"><option value="Candlestick">Candles</option><option value="Bar">Bars</option><option value="Line">Line</option><option value="Area">Area</option><option value="Heikin">Heikin Ashi</option><option value="Baseline">Baseline</option></select>
+</header>
+<section>
+  <nav>
+    <button id="sma" aria-pressed="false">SMA 20</button>
+    <button id="ema" aria-pressed="false">EMA 50</button>
+    <button id="rsi" aria-pressed="false">RSI 14</button>
+    <button id="trend" aria-pressed="false">Trend line</button>
+    <button id="level" aria-pressed="false">Price line</button>
+    <button id="bb" aria-pressed="false">〰 Bollinger</button>
+    <button id="vwap" aria-pressed="false">≈ VWAP (intraday)</button>
+    <button id="macd" aria-pressed="false">▥ MACD</button>
+    <button id="ray" aria-pressed="false">↗ Ray</button>
+    <button id="fib" aria-pressed="false">☰ Fib levels</button>
+    <button id="measure" aria-pressed="false">↕ Measure</button>
+    <button id="undo">↶ Undo</button>
+    <button id="log" aria-pressed="false">㏒ Log scale</button>
+    <button id="shot">⤓ Save image</button>
+    <button id="clear">Clear drawings</button>
+    <button id="vol" aria-pressed="true">Volume</button>
+    <button id="alert">Set alert</button>
+    <button id="remove">Remove pair</button>
+    <button id="full">Full screen</button>
+  </nav>
+  <div id="legend"><p id="note" role="status"></p><span id="ohlc"></span></div>
+  <div id="chart"></div>
+</section>
+<aside>
+  <form id="add"><input id="coin" placeholder="Add pair, e.g. DOGEUSDT" aria-label="Add coin pair"></form>
+  <div id="watch"></div>
+</aside>
+<footer>Market data: Binance. Chart library: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a></footer>
+<script>
+window.onerror = (message, file, row) => { document.getElementById("price").textContent = "Error: " + message + " (line " + row + ")"; };
+if (!window.LightweightCharts) document.write('<script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"><\/script>');
+</script>
+<script>
+if (!window.LightweightCharts) document.getElementById("price").textContent = "Error: the chart library was blocked or didn't download";
+</script>
+<script>
+const $ = id => document.getElementById(id);
+// Try two Binance addresses, giving up on each after 8 seconds
+async function get(path) {
+  let error;
+  for (const host of ["https://data-api.binance.vision", "https://api.binance.com"]) {
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 8000);
+    try {
+      const res = await fetch(`${host}/api/v3/${path}`, { signal: stop.signal });
+      const body = await res.json();
+      return { ok: res.ok, json: async () => body };
+    } catch (e) { error = e; }
+    finally { clearTimeout(timer); }
+  }
+  throw error;
+}
+const chart = LightweightCharts.createChart($("chart"), {
+  autoSize: true,
+  layout: { background: { color:"#fff" }, textColor:"#10231f" },
+  grid: { vertLines: { color:"#eef2f0" }, horzLines: { color:"#eef2f0" } },
+  timeScale: { timeVisible:true }
+});
+const line = (color, extra) => chart.addLineSeries({ color, lineWidth:2, visible:false, ...extra });
+const studies = { sma: line("#3b5bdb"), ema: line("#ff6a3d"), rsi: line("#9c36b5", { priceScaleId:"rsi" }) };
+studies.rsi.priceScale().applyOptions({ scaleMargins:{ top:.78, bottom:0 } });
+const volume = chart.addHistogramSeries({ priceScaleId:"", priceFormat:{ type:"volume" }, color:"#7a9a9255", lastValueVisible:false, priceLineVisible:false });
+volume.priceScale().applyOptions({ scaleMargins:{ top:.82, bottom:0 } });
+const dark = matchMedia("(prefers-color-scheme: dark)");
+function theme() {
+  const bg = dark.matches ? "#132320" : "#fff", ink = dark.matches ? "#e6f2ee" : "#10231f", grid = dark.matches ? "#1e332e" : "#eef2f0";
+  chart.applyOptions({ layout:{ background:{ color:bg }, textColor:ink }, grid:{ vertLines:{ color:grid }, horzLines:{ color:grid } } });
+  if (main) main.applyOptions({ color:ink, lineColor:ink });
+}
+Object.assign(studies, { bbu:line("#2b8a9e",{lineWidth:1}), bbl:line("#2b8a9e",{lineWidth:1}), vwap:line("#f59f00"), macd:line("#1c7ed6",{priceScaleId:"macd"}), signal:line("#f76707",{priceScaleId:"macd"}) });
+studies.macd.priceScale().applyOptions({ scaleMargins:{ top:.62, bottom:.22 } });
+const groups = { sma:["sma"], ema:["ema"], rsi:["rsi"], bb:["bbu","bbl"], vwap:["vwap"], macd:["macd","signal"] };
+let history = [];
+function extra() {
+  const out = { bbu:[], bbl:[], vwap:[], macd:[], signal:[] };
+  let fast, slow, sig, day, pv = 0, vol = 0;
+  data.forEach((b, i) => {
+    const t = b.time;
+    if (i >= 19) {
+      const w = data.slice(i - 19, i + 1).map(x => x.close), m = w.reduce((a, c) => a + c) / 20;
+      const sd = Math.sqrt(w.reduce((a, c) => a + (c - m) ** 2, 0) / 20);
+      out.bbu.push({ time:t, value:m + 2 * sd }); out.bbl.push({ time:t, value:m - 2 * sd });
+    }
+    if (day !== Math.floor(t / 86400)) { day = Math.floor(t / 86400); pv = vol = 0; }
+    pv += (b.high + b.low + b.close) / 3 * b.volume; vol += b.volume;
+    if (vol && !["1d","1w"].includes(frame)) out.vwap.push({ time:t, value:pv / vol });
+    fast = i ? fast + (b.close - fast) * 2 / 13 : b.close;
+    slow = i ? slow + (b.close - slow) * 2 / 27 : b.close;
+    const m = fast - slow;
+    sig = i ? sig + (m - sig) * .2 : m;
+    if (i >= 33) { out.macd.push({ time:t, value:m }); out.signal.push({ time:t, value:sig }); }
+  });
+  for (const k in out) studies[k].setData(out[k]);
+}
+function shape() {
+  if ($("type").value !== "Heikin") return data;
+  let o, c;
+  return data.map(b => {
+    const close = (b.open + b.high + b.low + b.close) / 4;
+    o = o === undefined ? (b.open + b.close) / 2 : (o + c) / 2; c = close;
+    return { time:b.time, open:o, close, high:Math.max(b.high, o, close), low:Math.min(b.low, o, close) };
+  });
+}
+let alarm;
+let main, data = [], symbol = "BTCUSDT", frame = "1d", request = 0, socket, tool = "", start, trends = [], levels = [];
+let list = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT"];
+try { list = JSON.parse(localStorage.getItem("gojo-list")) || list; } catch {}
+
+const fmt = n => n.toLocaleString("en-US", { maximumFractionDigits: n < 1 ? 6 : 2 });
+const toBar = (t, o, h, l, c, v) => ({ time: t / 1000 - new Date(t).getTimezoneOffset() * 60, open:+o, high:+h, low:+l, close:+c, value:+c, volume:+v }); // device time zone
+
+function calculate() {
+  let ema, gain = 0, loss = 0, sum = 0;
+  const out = { sma:[], ema:[], rsi:[] };
+  data.forEach((b, i) => {
+    sum += b.close - (i >= 20 ? data[i - 20].close : 0);
+    if (i >= 19) out.sma.push({ time:b.time, value:sum / 20 });
+    ema = i ? ema + (b.close - ema) * 2 / 51 : b.close;
+    if (i >= 49) out.ema.push({ time:b.time, value:ema });
+    if (!i) return;
+    const d = b.close - data[i - 1].close, n = Math.min(i, 14);
+    gain += (Math.max(d, 0) - gain) / n;
+    loss += (Math.max(-d, 0) - loss) / n;
+    if (i >= 14) out.rsi.push({ time:b.time, value: loss ? 100 - 100 / (1 + gain / loss) : 100 });
+  });
+  for (const k in studies) studies[k].setData(out[k]);
+  extra();
+  volume.setData(data.map(b => ({ time:b.time, value:b.volume })));
+}
+
+function clearDrawings() {
+  trends.forEach(s => chart.removeSeries(s));
+  levels.forEach(l => main.removePriceLine(l));
+  trends = []; levels = []; history = []; start = null;
+}
+
+function makeSeries() {
+  if (main) { clearDrawings(); chart.removeSeries(main); }
+  main = chart["add" + ($("type").value === "Heikin" ? "Candlestick" : $("type").value) + "Series"]({ baseValue:{ type:"price", price: data.length ? data[0].close : 0 }, upColor:"#0ca678", downColor:"#e64980", wickUpColor:"#0ca678", wickDownColor:"#e64980", borderVisible:false, color:"#10231f", lineColor:"#10231f", topColor:"#10231f44", bottomColor:"#10231f00" });
+  const small = data.length && data[data.length - 1].close < 1;
+  main.applyOptions({ priceFormat:{ type:"price", precision: small ? 6 : 2, minMove: small ? 0.000001 : 0.01 } });
+  main.setData(shape());
+  theme();
+}
+
+async function load() {
+  const id = ++request;
+  if (socket) socket.close();
+  clearDrawings();
+  data = []; alarm = null; $("note").textContent = ""; makeSeries(); calculate();
+  $("price").textContent = "Loading…";
+  document.querySelectorAll("[data-frame]").forEach(b => b.setAttribute("aria-pressed", b.dataset.frame === frame));
+  try {
+    const res = await get(`klines?symbol=${symbol}&interval=${frame}&limit=500`);
+    if (!res.ok) throw new Error();
+    const rows = await res.json();
+    if (id !== request) return;
+    data = rows.map(r => toBar(...r));
+  } catch {
+    if (id === request) $("price").textContent = "Couldn't load " + symbol + " price data from Binance";
+    return;
+  }
+  makeSeries(); calculate(); chart.timeScale().fitContent();
+  $("price").textContent = `${symbol}  ${fmt(data[data.length - 1].close)}`;
+  connect(id);
+}
+
+function connect(id) {
+  socket = new WebSocket(`wss://data-stream.binance.vision/ws/${symbol.toLowerCase()}@kline_${frame}`);
+  socket.onmessage = e => {
+    if (id !== request) return;
+    const k = JSON.parse(e.data).k, b = toBar(k.t, k.o, k.h, k.l, k.c, k.v);
+    const last = data[data.length - 1];
+    if (last.time === b.time) data[data.length - 1] = b; else data.push(b);
+    if ($("type").value === "Heikin") main.setData(shape()); else main.update(b);
+    calculate();
+    $("price").textContent = `${symbol}  ${fmt(b.close)}`;
+    if (alarm && (last.close - alarm) * (b.close - alarm) <= 0) {
+      $("note").textContent = `Alert: ${symbol} reached ${fmt(alarm)}`;
+      if (navigator.vibrate) navigator.vibrate(300);
+      alarm = null;
+    }
+  };
+  // Phones drop the connection in the background, so fetch again and reconnect
+  socket.onclose = () => setTimeout(async function retry() {
+    if (id !== request) return;
+    try {
+      const rows = await (await get(`klines?symbol=${symbol}&interval=${frame}&limit=500`)).json();
+      if (id !== request) return;
+      data = rows.map(r => toBar(...r)); main.setData(shape()); calculate(); connect(id);
+    } catch { setTimeout(retry, 5000); }
+  }, 3000);
+}
+
+async function watchlist() {
+  const rows = await Promise.all(list.map(async s => {
+    const b = document.createElement("button");
+    b.onclick = () => { symbol = s; load(); };
+    try {
+      const d = await (await get(`ticker/24hr?symbol=${s}`)).json();
+      const change = Number(d.priceChangePercent);
+      b.innerHTML = `<strong>${s}</strong><span>${fmt(Number(d.lastPrice))}</span><span class="${change < 0 ? "down" : "up"}">${change.toFixed(2)}%</span>`;
+    } catch { b.textContent = s; }
+    return b;
+  }));
+  $("watch").replaceChildren(...rows);
+}
+
+$("add").onsubmit = e => {
+  e.preventDefault();
+  const s = $("coin").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!s) return;
+  if (!list.includes(s)) list.push(s);
+  try { localStorage.setItem("gojo-list", JSON.stringify(list)); } catch {}
+  $("coin").value = "";
+  symbol = s; watchlist(); load();
+};
+for (const f of ["1m", "15m", "1h", "4h", "1d", "1w"]) {
+  const b = document.createElement("button");
+  b.textContent = b.dataset.frame = f;
+  b.onclick = () => { frame = f; load(); };
+  $("frames").append(b, " ");
+}
+$("type").onchange = makeSeries;
+for (const k in groups) $(k).onclick = () => {
+  const on = !studies[groups[k][0]].options().visible;
+  groups[k].forEach(x => studies[x].applyOptions({ visible:on }));
+  $(k).setAttribute("aria-pressed", on);
+};
+const tools = ["trend", "level", "ray", "fib", "measure"];
+for (const t of tools) $(t).onclick = () => {
+  tool = tool === t ? "" : t; start = null;
+  tools.forEach(x => $(x).setAttribute("aria-pressed", tool === x));
+  $("note").textContent = !tool ? "" : tool === "level" ? "Tap the chart to place a line." : "Tap two points on the chart.";
+};
+$("undo").onclick = () => { const f = history.pop(); if (f) f(); };
+$("log").onclick = () => {
+  const on = chart.priceScale("right").options().mode !== 1;
+  chart.priceScale("right").applyOptions({ mode: on ? 1 : 0 });
+  $("log").setAttribute("aria-pressed", on);
+};
+$("shot").onclick = () => {
+  const a = document.createElement("a");
+  a.href = chart.takeScreenshot().toDataURL();
+  a.download = symbol + "-" + frame + ".png";
+  a.click();
+};
+$("clear").onclick = clearDrawings;
+$("vol").onclick = () => {
+  const on = !volume.options().visible;
+  volume.applyOptions({ visible:on });
+  $("vol").setAttribute("aria-pressed", on);
+};
+$("alert").onclick = () => {
+  tool = tool === "alert" ? "" : "alert";
+  ["trend", "level"].forEach(x => $(x).setAttribute("aria-pressed", false));
+  $("note").textContent = tool ? "Tap the chart at the price you want." : "";
+};
+$("remove").onclick = () => {
+  if (list.length < 2) return;
+  list = list.filter(x => x !== symbol);
+  try { localStorage.setItem("gojo-list", JSON.stringify(list)); } catch {}
+  symbol = list[0]; watchlist(); load();
+};
+$("full").onclick = () => {
+  const el = document.querySelector("section");
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (el.requestFullscreen) el.requestFullscreen();
+  else $("note").textContent = "Full screen isn't supported on this device.";
+};
+dark.onchange = theme;
+chart.subscribeClick(p => {
+  if (!tool || !p.point) return;
+  const value = main.coordinateToPrice(p.point.y);
+  if (value === null) return;
+  if (tool === "alert") {
+    alarm = value; tool = "";
+    $("note").textContent = `Alert set at ${fmt(value)}. Keep this page open.`;
+    return;
+  }
+  const priceLine = (price, title, color) => {
+    const l = main.createPriceLine({ price, title, color, lineWidth:2 });
+    levels.push(l);
+    return l;
+  };
+  if (tool === "level") {
+    const l = priceLine(value, "", "#ff6a3d");
+    history.push(() => { main.removePriceLine(l); levels = levels.filter(x => x !== l); });
+    return;
+  }
+  if (!p.time) return;
+  if (!start) { start = { time:p.time, value }; return; }
+  if (start.time === p.time) return;
+  const [x, y] = [start, { time:p.time, value }].sort((m, n) => m.time - n.time);
+  start = null;
+  if (tool === "measure") {
+    const bars = data.filter(d => d.time > x.time && d.time <= y.time).length;
+    $("note").textContent = `Change: ${((y.value / x.value - 1) * 100).toFixed(2)}% over ${bars} candles`;
+    return;
+  }
+  if (tool === "fib") {
+    const made = [0, .236, .382, .5, .618, .786, 1].map(r => priceLine(y.value - (y.value - x.value) * r, String(r), "#9c36b5"));
+    history.push(() => { made.forEach(l => main.removePriceLine(l)); levels = levels.filter(x => !made.includes(x)); });
+    return;
+  }
+  const s = chart.addLineSeries({ color:"#3b5bdb", lineWidth:2, lastValueVisible:false, priceLineVisible:false });
+  let points = [x, y];
+  if (tool === "ray") {
+    const i = data.findIndex(d => d.time === x.time), j = data.findIndex(d => d.time === y.time);
+    const step = (y.value - x.value) / (j - i);
+    points = data.slice(i).map((d, n) => ({ time:d.time, value:x.value + step * n }));
+  }
+  s.setData(points);
+  trends.push(s);
+  history.push(() => { chart.removeSeries(s); trends = trends.filter(t => t !== s); });
+});
+chart.subscribeCrosshairMove(p => {
+  const b = data.find(x => x.time === p.time) || data[data.length - 1];
+  if (b) $("ohlc").textContent = `${symbol} ${frame}   O ${fmt(b.open)}   H ${fmt(b.high)}   L ${fmt(b.low)}   C ${fmt(b.close)}`;
+});
+load();
+watchlist();
+async function stats() {
+  const s = symbol;
+  try {
+    const d = await (await get(`ticker/24hr?symbol=${s}`)).json();
+    if (s === symbol) $("stats").textContent = `24h change ${(+d.priceChangePercent).toFixed(2)}%  |  High ${fmt(+d.highPrice)}  |  Low ${fmt(+d.lowPrice)}  |  Volume ${fmt(+d.volume)}`;
+  } catch {}
+}
+stats(); setInterval(stats, 5000);
+setInterval(watchlist, 30000);
+</script>
+</body>
+</html>
